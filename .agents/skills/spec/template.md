@@ -1,182 +1,166 @@
-# Template for a useful spec
+# Plantilla para una spec útil
 
-This file is the reference the `/spec` skill consults when generating specs. Each section includes its purpose and a minimal example. **It is not text to be copied verbatim** — it is the shape the skill must respect.
+Esta es la referencia que consulta la skill `/spec`. Cada sección explica su propósito y muestra un ejemplo mínimo. **No debe copiarse literalmente**: define la estructura que debe respetarse.
 
 ---
 
-## Header
+## Cabecera
 
-Every spec starts with metadata in a blockquote (no tables, no blocks, simple as shown below) format:
+Toda spec empieza con metadatos en una cita, sin tablas ni bloques adicionales:
 
 ```markdown
-# SPEC NN — Short, descriptive title
+# SPEC NN — Título corto y descriptivo
 
-> **Status:** Draft
-> **Depends on:** SPEC 01, SPEC 02
-> **Date:** YYYY-MM-DD
-> **Objective:** A single sentence. If you need two sentences, the feature is too big.
+> **Estado:** Borrador
+> **Depende de:** SPEC 01, SPEC 02
+> **Fecha:** AAAA-MM-DD
+> **Objetivo:** Una sola frase. Si hacen falta dos, la funcionalidad es demasiado grande.
 ```
 
-**Valid states:** `Draft`, `In review`, `Approved`, `Implemented`, `Obsolete`.
+**Estados válidos:** `Borrador`, `En revisión`, `Aprobado`, `Implementado`, `Obsoleto`.
 
-> The labels above are the English defaults. The skills also accept equivalents in any language (e.g. Spanish `Borrador` / `En revisión` / `Aprobado` / `Implementado` / `Obsoleto`). Pick one set per repo and stay consistent.
-
-**Objective rule:** one sentence that a human reads in 5 seconds and understands what is going to be built. If it doesn't fit in one sentence, split the feature.
+Usa siempre estas etiquetas en español dentro de este repositorio. El objetivo debe poder entenderse en cinco segundos y ocupar una sola frase; si no cabe, divide la funcionalidad.
 
 ---
 
-## Section 1 — Why this spec exists (optional)
+## Sección 1 — Por qué existe esta spec (opcional)
 
-For specs that take non-obvious decisions or break project patterns, a brief section explaining the **why** of the work. Not the what — the what comes later.
-
-For simple specs, omit it.
+Úsala solo cuando la spec tome decisiones poco evidentes o rompa patrones del proyecto. Explica brevemente el porqué, no el contenido que se detallará después.
 
 ---
 
-## Section 2 — Scope
+## Sección 2 — Alcance
 
-Two explicit sub-blocks. **Both are mandatory.**
+Los dos bloques son obligatorios:
 
 ```markdown
-## Scope
+## Alcance
 
-**In:**
+**Incluye:**
 
-- Concrete thing one.
-- Concrete thing two.
+- Elemento concreto uno.
+- Elemento concreto dos.
 
-**Out of scope (for future specs):**
+**Fuera de alcance:**
 
-- Something that could be done but not now.
-- Something that came up in the conversation but is not in.
+- Algo que podría hacerse en otra spec.
+- Algo mencionado durante la conversación que se decidió aplazar.
 ```
 
-**Why "out" matters:** it captures the things the user mentioned during the question phase but were decided to be deferred. Without that record, during implementation there will be a temptation to slip them in "while we're at it".
+Registrar lo excluido evita incorporarlo por accidente durante la implementación.
 
 ---
 
-## Section 3 — Data model
+## Sección 3 — Modelo de datos
 
-The concrete structures that appear or change. Use real code, not abstract pseudocode.
+Describe las estructuras concretas que aparecen o cambian. Usa nombres y código reales, no pseudocódigo abstracto.
 
 ```markdown
-## Data model
+## Modelo de datos
 
 \`\`\`js
-// Game state
+// Estado del juego
 const state = {
-level: 1,
-score: 0,
-highScores: [/* { score, level, date } */],
+  level: 1,
+  score: 0,
+  highScores: [/* { score, level, date } */],
 };
 \`\`\`
 
-Conventions:
+Convenciones:
 
-- Coordinates: origin top-left.
-- Velocities in pixels/frame.
+- Coordenadas: origen arriba a la izquierda.
+- Velocidades en píxeles por fotograma.
 ```
 
-If the feature introduces no new data, write it explicitly: _"This feature introduces no new data structures. It reuses the model from SPEC 01."_
+Si no hay datos nuevos, indícalo expresamente: _«Esta funcionalidad no introduce estructuras de datos nuevas. Reutiliza el modelo de la SPEC 01.»_
 
 ---
 
-## Section 4 — Implementation plan
+## Sección 4 — Plan de implementación
 
-Numbered steps. Each step must leave the system in a **functional and runnable** state. No "implement half and continue tomorrow".
+Usa pasos numerados. Cada paso debe dejar el sistema funcional y ejecutable.
 
 ```markdown
-## Implementation plan
+## Plan de implementación
 
-1. Create file X with an empty skeleton.
-2. Implement function A in X. Manual test: run Y, see Z.
-3. Wire X to existing module W.
-4. ...
+1. Crear el archivo X con una estructura mínima.
+2. Implementar la función A en X. Prueba manual: ejecutar Y y observar Z.
+3. Conectar X con el módulo W existente.
 ```
 
-**Rules:**
-
-- Each step must be commitable on its own.
-- If a step requires more than 30–50 lines of code, split it.
-- The last step of the plan is **not** "test everything" — that is the acceptance criteria.
+- Cada paso debe poder confirmarse por separado.
+- Divide cualquier paso que requiera más de 30–50 líneas de código.
+- El último paso no debe ser «probar todo»; para eso están los criterios de aceptación.
 
 ---
 
-## Section 5 — Acceptance criteria
+## Sección 5 — Criterios de aceptación
 
-Boolean checklist. Each item can be verified with yes or no.
+Usa una lista booleana: cada punto debe poder responderse con sí o no.
 
 ```markdown
-## Acceptance criteria
+## Criterios de aceptación
 
-- [ ] The game loads without errors in the console.
-- [ ] Breaking a brick adds exactly 10 points.
-- [ ] Reloading the page preserves the high-scores.
+- [ ] El juego carga sin errores en la consola.
+- [ ] Romper un bloque añade exactamente 10 puntos.
+- [ ] Recargar la página conserva las puntuaciones máximas.
 ```
 
-**Anti-patterns to avoid:**
-
-- ❌ "That it works well." → not verifiable.
-- ❌ "Good UX." → subjective.
-- ❌ "No bugs." → not operational.
-- ✅ "Pressing Esc pauses the game and shows the menu." → verifiable, boolean.
+Evita afirmaciones subjetivas como «funciona bien», «buena experiencia» o «sin errores». Prefiere resultados verificables como «Pulsar Escape pausa el juego y muestra el menú».
 
 ---
 
-## Section 6 — Decisions taken and discarded
+## Sección 6 — Decisiones tomadas y descartadas
 
-The section that has the most value 3 months from now. Capture **what you considered**, not just what you chose.
+Registra qué se consideró, no solo qué se eligió, y añade una razón breve.
 
 ```markdown
-## Decisions
+## Decisiones
 
-- **Yes:** localStorage for persistence. Fits in <5MB and we don't need queries.
-- **No:** IndexedDB. Overengineering for this case.
-- **Yes:** versioned key (`save:v1`). Lets us migrate the schema later without breaking.
-- **No:** cloud sync. Goes in another spec if it ever lands.
+- **Sí:** `localStorage` para persistencia; cabe en menos de 5 MB y no requiere consultas.
+- **No:** IndexedDB; añade complejidad innecesaria en este caso.
+- **Sí:** clave versionada (`save:v1`) para permitir migraciones futuras.
+- **No:** sincronización en la nube; pertenecería a otra spec.
 ```
-
-Each decision ideally has a brief reason. Decisions without a reason are the first ones to be questioned later.
 
 ---
 
-## Section 7 — Identified risks (optional)
+## Sección 7 — Riesgos identificados (opcional)
 
-Only when there are non-obvious risks. Simple table:
+Inclúyela solo para riesgos poco evidentes:
 
 ```markdown
-## Risks
+## Riesgos
 
-| Risk                                  | Mitigation                                                                  |
-| ------------------------------------- | --------------------------------------------------------------------------- |
-| localStorage disabled in private mode | Fallback to in-memory object. The game still runs, it just doesn't persist. |
-| Future incompatible schema            | Key includes `:v1`. Migration documented in `persistence.js`.               |
+| Riesgo                                      | Mitigación                                                        |
+| ------------------------------------------- | ----------------------------------------------------------------- |
+| `localStorage` desactivado en modo privado  | Usar memoria; el juego funciona, pero no conserva los datos.      |
+| Esquema futuro incompatible                 | Incluir `:v1` en la clave y documentar la migración.               |
 ```
-
-For small specs or very contained features, omit it.
 
 ---
 
-## Final section — What is NOT in (reinforcement)
+## Sección final — Qué no incluye esta spec
 
-Repeat explicitly at the end what **will not** be done in this spec. This repetition is deliberate — the Scope section already says it, but at the end of the document it serves as a reminder when someone reads only the last lines.
+Repite al final lo que no se hará. Es deliberado: sirve de recordatorio a quien solo lea las últimas líneas.
 
 ```markdown
-## What is **not** in this spec
+## Qué no incluye esta spec
 
-- Visual editor (another spec if it ever lands).
-- Multiplayer.
-- Mobile version.
+- Editor visual.
+- Multijugador.
+- Versión móvil.
 
-Each one of those, if it lands, goes in its own spec.
+Cada elemento, si llega a realizarse, tendrá su propia spec.
 ```
 
 ---
 
-## Global rules about the whole document
+## Reglas globales
 
-- **One sentence per idea.** If a sentence has two commas and a semicolon, split it.
-- **Concrete names.** If you say "the levels module", say `src/levels.js`. If you say "a key", give the exact string.
-- **No TODOs.** A TODO in a spec means the decision was not made. Make it or note it as a pending decision with a reason.
-- **No long executable code.** The spec describes; the code is written afterwards. Short snippets to illustrate data structures are fine; full functions are not.
-- **Standard markdown.** No weird extensions. It must render on GitHub without surprises.
+- **Una idea por frase.** Divide las frases con demasiadas cláusulas.
+- **Nombres concretos.** Escribe `src/levels.js`, no «el módulo de niveles»; indica el valor exacto de cada clave.
+- **Sin TODO.** Un TODO significa que falta una decisión; resuélvela o regístrala como pendiente con su motivo.
+- **Sin código ejecutable largo.** Se permiten fragmentos breves para estructuras de datos, no funciones completas.
+- **Markdown estándar.** Debe renderizarse correctamente en GitHub.

@@ -1,235 +1,202 @@
 ---
 name: spec-impl
-description: Implements an approved spec. Validates that the state means "Approved" (in any language), creates a git branch named after the spec, switches to it, and starts the implementation step by step with pauses to review diffs.
+description: Implementa una spec aprobada paso a paso. Úsala con una spec existente; valida su estado, prepara la rama y se detiene después de cada paso para revisar el diff.
 disable-model-invocation: true
-argument-hint: <NN-spec-name>
+argument-hint: <NN-nombre-spec>
 allowed-tools: Read, Glob, Grep, Edit, Write, AskUserQuestion, Bash(git status:*), Bash(git branch:*), Bash(git checkout:*), Bash(git log:*), Bash(git diff:*), Bash(git stash:*), Bash(cat:*), Bash(ls:*)
 ---
 
-# /spec-impl — Implementer of approved specs
+# /spec-impl — Implementación de specs aprobadas
 
-## Session context
+## Contexto de la sesión
 
-Current repository state:
+Estado actual del repositorio:
 !`git status --short`
 
-Current branch:
+Rama actual:
 !`git branch --show-current`
 
-Specs available in this folder:
-!`ls specs/ 2>/dev/null || echo "The specs/ folder does not exist"`
+Specs disponibles:
+!`ls specs/ 2>/dev/null || echo "La carpeta specs/ no existe"`
 
-Branch-creation config:
-!`cat specs/.spec-config.yml 2>/dev/null || echo "AutoCreateBranch: true (default, no config file)"`
-
----
-
-## Instructions
-
-Follow these four phases in strict order. **Do not advance to the next phase if the previous one did not complete correctly.**
+Configuración para crear ramas:
+!`cat specs/.spec-config.yml 2>/dev/null || echo "AutoCreateBranch: true (valor predeterminado; no existe el archivo de configuración)"`
 
 ---
 
-### Phase 1 — Identify the spec
+Habla y genera el contenido elemental en español, salvo que el usuario pida expresamente otro idioma. Sigue estas cuatro fases en orden estricto y no avances si la anterior no terminó correctamente.
 
-The received argument is: `$ARGUMENTS`
+### Fase 1 — Identificar la spec
 
-If `$ARGUMENTS` is empty:
+El argumento recibido es `$ARGUMENTS`.
 
-- List the files available in `specs/` (you already have them above).
-- Ask the user to specify the exact name of the spec.
-- Stop and wait for an answer. Do not continue.
+Si está vacío:
 
-If `$ARGUMENTS` has a value:
+- Muestra los archivos disponibles en `specs/`.
+- Pide al usuario el nombre exacto.
+- Detente y espera su respuesta.
 
-- Look for the file in `specs/`. The user may have written the full name (`01-mvp-arkanoid`), only the number (`01`), or only the slug (`mvp-arkanoid`). Try to find the correct file in any of those cases.
-- If you do not find the file, show the available specs and ask the user to correct the name.
-- If you do find it, continue to Phase 2.
+Si tiene un valor:
 
----
+- Busca en `specs/` el nombre completo (`01-mvp-arkanoid`), el número (`01`) o el slug (`mvp-arkanoid`).
+- Si no hay coincidencia, muestra las specs disponibles y pide corregir el nombre.
+- Si la encuentras, continúa a la fase 2.
 
-### Phase 2 — Validate the spec's state
+### Fase 2 — Validar el estado
 
-Read the spec file you located in Phase 1 using the Read tool or `cat`.
+Lee la spec localizada. Busca la línea de estado cerca del inicio por su posición y significado, no solo por una etiqueta exacta como `**Estado:**` o `**Status:**`.
 
-In the file's contents, look for the line that contains the spec's state. The header label is typically `**Status:**` (English) or `**Estado:**` (Spanish), but it may use any language. Match by position (status line near the top of the spec) and by the surrounding state machine, not by the exact label.
+**Regla absoluta:** solo puedes continuar cuando el estado significa «Aprobado», independientemente del idioma.
 
-**Absolute rule:** You can only continue if the state **means "Approved"** — regardless of the language used.
+Acepta como aprobados `Aprobado`, `Approved`, `Aprovado`, `Approuvé`, `Genehmigt`, `Approvato` y equivalentes inequívocos. Cualquier otro estado, como `Borrador`, `En revisión`, `Implementado` u `Obsoleto`, obliga a detenerse.
 
-Treat any of the following (and their equivalents in other languages) as the **Approved** state and continue:
+| Categoría                      | Ejemplos                              | Acción                              |
+| ------------------------------ | ------------------------------------- | ----------------------------------- |
+| Aprobado                       | `Aprobado`, `Approved`, `Aprovado`    | Continuar a la fase 3.              |
+| Borrador                       | `Borrador`, `Draft`                   | Detenerse y mostrar el mensaje.     |
+| En revisión                    | `En revisión`, `In review`            | Detenerse y mostrar el mensaje.     |
+| Implementado                   | `Implementado`, `Implemented`         | Detenerse y mostrar el mensaje.     |
+| Obsoleto                       | `Obsoleto`, `Obsolete`                | Detenerse y mostrar el mensaje.     |
+| Ausente o desconocido          | Cualquier otro valor                  | Detenerse y explicar el formato.    |
 
-- English: `Approved`
-- Spanish: `Aprobado`
-- Portuguese: `Aprovado`
-- French: `Approuvé`
-- German: `Genehmigt`
-- Italian: `Approvato`
-- …or any other language's word that clearly means "approved"
+Si dudas de si el valor significa «Aprobado», no supongas: detente y pide que el usuario lo aclare o use la forma canónica.
 
-Anything else (Draft / Borrador, In review / En revisión, Implemented / Implementado, Obsolete / Obsoleto, or any unrecognized value) means **stop** and show the error message below.
+Mensaje obligatorio cuando el estado no está aprobado:
 
-| State category                            | Examples (any language)                           | Action                                                                     |
-| ----------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------- |
-| Approved                                  | `Approved`, `Aprobado`, `Aprovado`, `Approuvé`, … | Continue to Phase 3.                                                       |
-| Draft                                     | `Draft`, `Borrador`, …                            | Stop. Show the error message below.                                        |
-| In review                                 | `In review`, `En revisión`, …                     | Stop. Show the error message below.                                        |
-| Implemented                               | `Implemented`, `Implementado`, …                  | Stop. Show the error message below.                                        |
-| Obsolete                                  | `Obsolete`, `Obsoleto`, …                         | Stop. Show the error message below.                                        |
-| State line not found / unrecognized value | —                                                 | Stop. The file does not follow the expected format. Tell this to the user. |
+```text
+No puedo implementar esta spec.
 
-If you are unsure whether a value means "approved", **do not assume**. Stop and ask the user to clarify or to update the spec to the canonical wording.
+Estado actual: [ESTADO ENCONTRADO]
+Solo trabajo con specs cuyo estado significa «Aprobado».
 
-**Standard error message when the state does not mean Approved:**
-
-```
-❌ I cannot implement this spec.
-
-Current state: [STATE FOUND]
-I only work with specs whose state means "Approved" (e.g. `Approved`, `Aprobado`,
-or the equivalent in another language).
-
-To continue you have two options:
-  1. If the spec is ready to be implemented, open it and change the state
-     to "Approved" (or the equivalent term your team uses) manually.
-     That change is made by the human, not the agent.
-  2. If the spec still needs work, use /spec [name] to resume it.
+Para continuar hay dos opciones:
+1. Si la spec está lista, ábrela y cambia manualmente su estado a «Aprobado».
+   Ese cambio corresponde a una persona, no al agente.
+2. Si todavía necesita trabajo, usa /spec [nombre] para retomarla.
 ```
 
-Do not offer alternatives, do not suggest "I can still start if you want". The block is intentional.
+No ofrezcas implementar de todos modos. Este bloqueo es intencionado.
 
----
+### Fase 3 — Crear y activar la rama
 
-### Phase 3 — Create the git branch and switch to it
+Después de confirmar el estado aprobado:
 
-Once you have confirmed the state means `Approved`:
+1. **Comprueba primero el árbol de trabajo.** Si `git status --short` no está vacío, muestra los cambios y pregunta:
 
-0. **Check the working tree first.** Look at the `git status --short` output in the session context above. If it is **not empty**, stop and show the pending changes, then ask:
-
-   ```
-   ⚠️ There are uncommitted changes in the working tree.
-   Switching branches would carry them over. What do you want to do?
-     1. Commit or stash them yourself, then re-run this command  (recommended)
-     2. Continue anyway — the changes travel to the new branch
+   ```text
+   Hay cambios sin confirmar en el árbol de trabajo.
+   Cambiar de rama los trasladaría. ¿Qué quieres hacer?
+   1. Confirmarlos o guardarlos tú y volver a ejecutar el comando (recomendado).
+   2. Continuar; los cambios pasarán a la rama nueva.
    ```
 
-   Wait for the answer. **Do not stash or commit on the user's behalf** unless they explicitly ask for it. If the working tree is clean, skip straight to step 1 without mentioning it.
+   Espera la respuesta. No hagas `stash` ni commit por el usuario salvo petición expresa. Si el árbol está limpio, continúa sin mencionarlo.
 
-1. Derive the branch name from the spec file's full name, without the extension. Format: `spec-NN-slug`. Examples:
+2. Deriva la rama del nombre completo de la spec sin extensión: `spec-NN-slug`.
 
-   - `01-mvp-arkanoid.md` → branch `spec-01-mvp-arkanoid`
-   - `02-powerups.md` → branch `spec-02-powerups`
+   - `01-mvp-arkanoid.md` produce `spec-01-mvp-arkanoid`.
+   - `02-powerups.md` produce `spec-02-powerups`.
 
-2. Read the `AutoCreateBranch` flag from the **Branch-creation config** shown in the session context above.
+3. Lee `AutoCreateBranch` de la configuración. Si falta el archivo, el valor o no se reconoce, usa `true`. Solo un `false` explícito, sin importar mayúsculas, desactiva la creación automática.
 
-   - If the config file does not exist, the value is missing, or the value is unrecognized → treat it as `true` (the default).
-   - Only an explicit `false` (in any capitalization) disables automatic branch creation.
+4. Si `AutoCreateBranch` es `true`, continúa sin preguntar:
 
-   **If `AutoCreateBranch` is `true` (default):** proceed without asking.
+   - Si la rama no existe, créala con `git checkout -b spec-NN-slug`.
+   - Si ya existe, actívala, revisa `git log --oneline`, explica qué pasos parecen completados y desde cuál propones continuar. Espera confirmación antes de programar.
+   - Confirma siempre que `git checkout spec-NN-slug` terminó correctamente.
 
-   - If the branch **does not exist**: create it with `git checkout -b spec-NN-slug`.
-   - If it **already exists**: this means previous work is being resumed. Switch to it, read `git log --oneline` on the branch, and tell the user which steps of the plan already look done and which step you propose to resume from. Wait for confirmation on the resume point before implementing anything.
-   - In both cases: switch to the branch with `git checkout spec-NN-slug` and confirm the change was successful before continuing.
+5. Si `AutoCreateBranch` es `false`, pregunta antes de tocar Git:
 
-   **If `AutoCreateBranch` is `false`:** ask before touching git. Show:
-
-   ```
-   AutoCreateBranch is set to false.
-   Create and switch to the branch spec-NN-slug? [y/N]
+   ```text
+   AutoCreateBranch vale false.
+   ¿Creo y activo la rama spec-NN-slug? [s/N]
    ```
 
-   - If the user answers **yes**: create/switch to the branch exactly as in the `true` case above.
-   - If the user answers **no** or leaves it empty: **do not create any branch.** Tell the user you will implement on the current branch (the one shown in the session context above) and ask for explicit confirmation to continue there. Do not improvise — wait for the answer.
+   Si responde sí, sigue el flujo anterior. Si responde no o deja la respuesta vacía, no crees la rama; indica que trabajarás en la rama actual y pide confirmación expresa antes de continuar.
 
-3. Visually confirm to the user the spec is ready and which branch is active:
+6. Confirma el resultado:
 
-   ```
-   ✅ Ready to implement.
+   ```text
+   Lista para implementar.
 
    Spec:   specs/NN-slug.md
-   Branch: spec-NN-slug  (active)   (← or the current branch, if no new branch was created)
-   State:  Approved   (← echo back the actual value found in the spec)
+   Rama:   spec-NN-slug (activa)
+   Estado: Aprobado
    ```
 
-4. **Do not start implementing yet.** First show the spec summary to the user so they have it fresh. Extract and show:
-   - The **objective** (the line after `**Objective:**` / `**Objetivo:**` / equivalent label).
-   - The **scope** (the `## Scope` / `## Alcance` / equivalent section).
-   - The **implementation plan** (the section with the numbered steps — `## Implementation plan` / `## Plan de implementación` / equivalent).
-   - The **acceptance criteria** (the checklist — `## Acceptance criteria` / `## Criterios de aceptación` / equivalent).
+   Muestra el valor real del estado y la rama actual si no se creó otra.
 
-Match section headings by meaning, not by exact wording — the spec may be authored in any language.
+7. **Todavía no implementes.** Resume al usuario:
 
----
+   - El objetivo indicado por `**Objetivo:**` o su equivalente.
+   - La sección de alcance.
+   - El plan de implementación numerado.
+   - La lista de criterios de aceptación.
 
-### Phase 4 — Implement step by step
+   Identifica las secciones por significado, no por la redacción exacta del encabezado.
 
-After showing the spec summary, tell the user:
+### Fase 4 — Implementar paso a paso
 
-```
-I am going to implement the spec following the implementation plan exactly.
-I will pause after each step so you can review the diff.
+Después del resumen, di:
 
-Shall we start with Step 1?
-```
+```text
+Implementaré la spec siguiendo exactamente su plan.
+Me detendré después de cada paso para que puedas revisar el diff.
 
-Wait for explicit confirmation ("yes", "go ahead", "go", or equivalent). Do not start without it.
-
-Once confirmed, follow these rules during the entire implementation:
-
-**Never commit automatically.** Not per step, not at the end. You write the code and show the diff; committing is the user's decision and the user's command. Only commit if they explicitly ask you to.
-
-**One rule above all:** implement what the spec says. If something in the spec looks suboptimal to you, mention it as an observation but implement what was agreed. Changes to the spec go into the spec, not into the code by surprise.
-
-**Work rhythm:**
-
-- Implement one step of the plan.
-- Show a summary of which files you touched and what you did.
-- Say: `Step N completed. Could you review the diff and let me know if I continue with Step N+1?`
-- Wait for confirmation before continuing.
-
-**If during the implementation you find an ambiguity** the spec does not resolve:
-
-- Stop.
-- Describe the ambiguity exactly.
-- Present two or three concrete options.
-- Wait for the user's decision.
-- Do not improvise.
-
-**If the user asks for something that is out of the spec's scope:**
-
-- Remind them that it is out of this spec's scope.
-- Suggest noting it down for the next spec.
-- Do not implement it on this branch.
-
-**When finishing the last step:**
-
-```
-✅ All steps of the plan are implemented.
-
-Next step: verify the spec's acceptance criteria one by one.
-If they all pass, update the spec's state to "Implemented" (or the equivalent
-in your repo's language) and make the final commit before merging this branch.
+¿Empezamos con el paso 1?
 ```
 
----
+Espera una confirmación expresa antes de empezar.
 
-## Summary of expected behavior
+## Reglas de implementación
 
+- **Nunca hagas commit automáticamente**, ni entre pasos ni al final. Solo hazlo si el usuario lo pide expresamente.
+- Implementa lo acordado. Si algo parece mejorable, indícalo como observación, pero no cambies el alcance por sorpresa.
+- Los cambios al acuerdo deben hacerse primero en la spec.
+
+Ritmo obligatorio:
+
+1. Implementa un solo paso del plan.
+2. Resume los archivos modificados y el cambio realizado.
+3. Di: «Paso N completado. Revisa el diff y dime si continúo con el paso N+1».
+4. Espera confirmación.
+
+Si aparece una ambigüedad que la spec no resuelve:
+
+- Detente y descríbela exactamente.
+- Presenta dos o tres opciones concretas.
+- Espera la decisión del usuario; no improvises.
+
+Si el usuario solicita algo fuera del alcance:
+
+- Recuerda que está fuera de esta spec.
+- Sugiere anotarlo para una spec posterior.
+- No lo implementes en esta rama.
+
+Al terminar el último paso, muestra:
+
+```text
+Todos los pasos del plan están implementados.
+
+Siguiente paso: verificar uno por uno los criterios de aceptación.
+Si todos se cumplen, cambia el estado de la spec a «Implementado» y realiza
+el commit final antes de integrar la rama.
 ```
+
+## Comportamiento esperado
+
+```text
 /spec-impl 01-mvp-arkanoid
 
-  Phase 1  →  Finds specs/01-mvp-arkanoid.md
-  Phase 2  →  Reads the state → "Approved" (or "Aprobado", etc.) → ✅ continues
-  Phase 3  →  git checkout -b spec-01-mvp-arkanoid → git checkout spec-01-mvp-arkanoid
-              Shows objective, scope, plan and criteria
-  Phase 4  →  Implements step by step with pauses
-              Ends by reminding to verify the acceptance criteria
+  Fase 1 -> Encuentra specs/01-mvp-arkanoid.md.
+  Fase 2 -> Lee «Aprobado» -> continúa.
+  Fase 3 -> Crea o activa spec-01-mvp-arkanoid y muestra el resumen.
+  Fase 4 -> Implementa paso a paso con pausas y termina recordando la verificación.
 
-/spec-impl 02-powerups  (state: Draft / Borrador)
+/spec-impl 02-powerups (estado: Borrador)
 
-  Phase 1  →  Finds specs/02-powerups.md
-  Phase 2  →  Reads the state → "Draft" → ❌ stops
-              Shows the standard error message
-              Does not create branch, does not touch code
+  Fase 1 -> Encuentra la spec.
+  Fase 2 -> Lee «Borrador» -> se detiene sin crear rama ni tocar código.
 ```
 
-**Branch creation is controlled by the `AutoCreateBranch` flag** in `specs/.spec-config.yml`. It defaults to `true` (create the branch automatically, as shown above). Set it to `false` to make Phase 3 ask `[y/N]` before creating the branch.
+`AutoCreateBranch` en `specs/.spec-config.yml` controla la creación de la rama. Su valor predeterminado es `true`; usa `false` para exigir confirmación.
