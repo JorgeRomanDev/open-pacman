@@ -1,6 +1,6 @@
 # SPEC 02 — Píldoras de poder y fantasmas vulnerables
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-08-25
 > **Objetivo:** Incorporar cuatro píldoras de poder que permitan a Pac-Man volver vulnerables y comer a los fantasmas temporalmente.
@@ -80,7 +80,8 @@ Convenciones:
 ## Reglas de movimiento y colisión
 
 - Al activar una píldora, cada fantasma `active` o `exiting` invierte una vez su dirección si la dirección opuesta es transitable.
-- Un fantasma `frightened` alineado con una celda elige, entre las salidas transitables que no invierten su dirección, la que maximiza su distancia Manhattan a Pac-Man.
+- Un fantasma `frightened` en fase `exiting` conserva la ruta fija `GHOST_EXIT_PATH` después de la inversión inicial.
+- Un fantasma `frightened` en fase `active` y alineado con una celda elige, entre las salidas transitables que no invierten su dirección, la que maximiza su distancia Manhattan a Pac-Man.
 - Si un fantasma `frightened` solo puede continuar mediante un giro de 180 grados, se permite ese giro.
 - Los empates del movimiento vulnerable se resuelven en el orden arriba, izquierda, abajo y derecha.
 - Un fantasma comido cambia a `eaten` y `returning`; deja de dibujar su cuerpo y conserva únicamente sus ojos.
@@ -122,6 +123,7 @@ Convenciones:
 - [ ] Consumir otra píldora durante el efecto restablece la duración a 360 fotogramas y reinicia la cadena de puntuación.
 - [ ] Cada fantasma `active` o `exiting` invierte una vez su dirección transitable al activarse el efecto.
 - [ ] Un fantasma `waiting` permanece inmóvil y comienza su salida como vulnerable si queda tiempo de efecto al alcanzar su `releaseDelay`.
+- [ ] Un fantasma vulnerable en fase `exiting` completa `GHOST_EXIT_PATH` antes de aplicar la huida.
 - [ ] Un fantasma vulnerable se mueve a velocidad `0.025` y maximiza en cada decisión su distancia Manhattan a Pac-Man.
 - [ ] Los empates de huida se resuelven en el orden arriba, izquierda, abajo y derecha.
 - [ ] Los fantasmas vulnerables se dibujan azules antes de los últimos 120 fotogramas.
@@ -157,6 +159,7 @@ Convenciones:
 - **No:** apuntar localmente al recinto; la heurística Manhattan no garantiza alcanzar la puerta.
 - **Sí:** salida inmediata y peligrosa después del retorno; evita repetir la demora inicial y diferencia al fantasma recuperado del resto de vulnerables.
 - **Sí:** inversión inmediata al activar el efecto; comunica el cambio de estado mediante el movimiento además del color.
+- **Sí:** los fantasmas vulnerables que están saliendo conservan `GHOST_EXIT_PATH`; evita que la huida los deje vagando dentro del recinto.
 - **Sí:** prioridad arriba, izquierda, abajo y derecha para huida y retorno; conserva el desempate determinista de la SPEC 01.
 - **Sí:** píldora fija de radio 6; se distingue de los puntos sin añadir otra animación.
 - **Sí:** parpadeo azul y blanco en los últimos 120 fotogramas; avisa de forma visible antes de terminar el efecto.
