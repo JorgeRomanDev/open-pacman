@@ -1,0 +1,6 @@
+# Configuración del flujo de specs
+#
+# AutoCreateBranch controla si /spec-impl crea la rama automáticamente.
+# true  (predeterminado): crea y activa spec-NN-slug sin preguntar.
+# false: pregunta antes de crear la rama.
+AutoCreateBranch: true
