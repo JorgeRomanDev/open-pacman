@@ -52,11 +52,20 @@ const MAZE = MAZE_STR.map( ( row ) => row.split( '' ).map( parseTile ) );
 const TUNNEL_ROW = 14;
 const PACMAN_START = { x: 13, y: 23 };
 const GHOST_STARTS = [
-  { x: 13, y: 14, kind: 'hunter' }, // dentro de la pen
-  { x: 14, y: 14, kind: 'random' }, // dentro de la pen
+  { x: 12, y: 14, kind: 'blinky', releaseDelay: 0 },
+  { x: 13, y: 14, kind: 'pinky', releaseDelay: 90 },
+  { x: 14, y: 14, kind: 'inky', releaseDelay: 180 },
+  { x: 15, y: 14, kind: 'clyde', releaseDelay: 270 },
+];
+const GHOST_EXIT_PATH = [
+  { x: 13, y: 14 },
+  { x: 13, y: 13 },
+  { x: 13, y: 12 },
+  { x: 13, y: 11 },
 ];
 
 window.MAZE = MAZE;
 window.TUNNEL_ROW = TUNNEL_ROW;
 window.PACMAN_START = PACMAN_START;
 window.GHOST_STARTS = GHOST_STARTS;
+window.GHOST_EXIT_PATH = GHOST_EXIT_PATH;
