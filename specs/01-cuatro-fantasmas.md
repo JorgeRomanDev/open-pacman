@@ -1,6 +1,6 @@
 # SPEC 01 — Cuatro fantasmas con estrategias diferenciadas
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** Ninguna
 > **Fecha:** 2026-08-25
 > **Objetivo:** Incorporar cuatro fantasmas clásicos simplificados con salidas escalonadas y estrategias de persecución diferenciadas.
